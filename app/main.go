@@ -253,7 +253,7 @@ func completerNames(script string, before []string, word, commandLine string, po
 	cmd.Env = append(os.Environ(), "COMP_LINE="+commandLine, fmt.Sprintf("COMP_POINT=%d", point))
 	out, _ := cmd.Output() // a failed script prints nothing useful
 	var names []string
-	for _, name := range strings.Split(string(out), "\n") {
+	for name := range strings.SplitSeq(string(out), "\n") {
 		name = strings.TrimRight(name, "\r")
 		if name != "" && strings.HasPrefix(name, word) {
 			names = append(names, name)
@@ -495,8 +495,7 @@ func historyText(lines []string) []byte {
 // strerror returns the system's reason for err worded as C's strerror words it,
 // as bash's messages do: "No such file or directory".
 func strerror(err error) string {
-	var pathErr *os.PathError
-	if errors.As(err, &pathErr) {
+	if pathErr, ok := errors.AsType[*os.PathError](err); ok {
 		err = pathErr.Err
 	}
 	reason := err.Error()
